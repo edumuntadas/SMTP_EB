@@ -1,0 +1,16 @@
+{
+    "name": "eb/smtp-eb",
+    "description": "Plugin de WordPress per enviament de correus via SMTP amb logs i informes exportables a Excel.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=7.4",
+        "phpoffice/phpspreadsheet": "^1.29"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "platform": {
+            "php": "7.4"
+        }
+    }
+}
