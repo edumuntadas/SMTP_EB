@@ -28,7 +28,7 @@ class SMTP_EB_Updater {
 	 *
 	 * @var string
 	 */
-	private $metadata_url = 'https://example.com/smtp-eb/info.json';
+	private $metadata_url = ''; // Buit: actualitzacions desactivades.
 
 	/**
 	 * Constructor: inicialitza el comprovador d'actualitzacions.
@@ -56,6 +56,9 @@ class SMTP_EB_Updater {
 			$url = SMTPEB_UPDATE_URL;
 		}
 		$url = apply_filters( 'smtpeb_update_url', $url );
+		if ( 0 !== strpos( (string) $url, 'https://' ) ) {
+			return; // Només s'accepten actualitzacions per HTTPS.
+		}
 
 		$checker = \YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker(
 			$url,

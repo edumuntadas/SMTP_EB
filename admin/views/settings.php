@@ -136,7 +136,7 @@ $test_notice = isset( $_GET['smtpeb_test'] ) ? sanitize_text_field( wp_unslash( 
 			</tr>
 			<tr>
 				<th scope="row"><?php esc_html_e( 'Reintents automàtics', 'smtp-eb' ); ?></th>
-				<td><label><input type="checkbox" name="smtpeb_settings[auto_retry]" value="1" <?php checked( $settings['auto_retry'], 1 ); ?> /> <?php esc_html_e( 'Reintentar cada hora els correus fallits recents', 'smtp-eb' ); ?></label></td>
+				<td><label><input type="checkbox" name="smtpeb_settings[auto_retry]" value="1" <?php checked( $settings['auto_retry'], 1 ); ?> /> <?php esc_html_e( 'Reintentar cada hora els correus fallits de les últimes 24 hores (màxim 3 intents; cal desar el contingut)', 'smtp-eb' ); ?></label></td>
 			</tr>
 		</table>
 

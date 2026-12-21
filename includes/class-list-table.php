@@ -100,7 +100,7 @@ class SMTP_EB_List_Table extends WP_List_Table {
 		$subject = esc_html( $item['subject'] );
 		$actions = array();
 
-		if ( 'sent' !== $item['status'] ) {
+		if ( SMTP_EB_Logger::can_retry( $item ) ) {
 			$url = wp_nonce_url(
 				add_query_arg(
 					array(

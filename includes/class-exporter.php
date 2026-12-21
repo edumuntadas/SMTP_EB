@@ -8,6 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 
@@ -35,8 +36,9 @@ class SMTP_EB_Exporter {
 			wp_die( esc_html__( 'PhpSpreadsheet no està instal·lat. Executa «composer install» a la carpeta del plugin.', 'smtp-eb' ) );
 		}
 
-		// Recupera tots els registres que compleixen els filtres.
-		$filters['per_page'] = PHP_INT_MAX;
+		// Recupera els registres que compleixen els filtres.
+		// Límit per no esgotar la memòria del servidor (els més recents primer).
+		$filters['per_page'] = (int) apply_filters( 'smtpeb_export_limit', 10000 );
 		$filters['offset']   = 0;
 		$rows                = SMTP_EB_DB::query( $filters );
 
@@ -74,7 +76,8 @@ class SMTP_EB_Exporter {
 			$col = 1;
 			foreach ( array_keys( $columns ) as $key ) {
 				$value = isset( $row[ $key ] ) ? $row[ $key ] : '';
-				$sheet->setCellValueByColumnAndRow( $col, $row_num, $value );
+				// Sempre com a text: així un assumpte que comenci per «=» mai és una fórmula.
+				$sheet->setCellValueExplicitByColumnAndRow( $col, $row_num, (string) $value, DataType::TYPE_STRING );
 				$col++;
 			}
 			$row_num++;

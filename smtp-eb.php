@@ -3,8 +3,8 @@
  * Plugin Name:       SMTP_EB
  * Plugin URI:        https://example.com/smtp-eb
  * Description:        Envia els correus de WordPress a través d'un servidor SMTP configurable, amb remitent personalitzat, registre d'enviaments i informes exportables a Excel (.xlsx).
- * Version:           1.0.0
- * Requires at least: 5.8
+ * Version:           1.1.0
+ * Requires at least: 5.9
  * Requires PHP:      7.4
  * Author:            EB
  * License:           GPL-2.0-or-later
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SMTPEB_VERSION', '1.0.0' );
+define( 'SMTPEB_VERSION', '1.1.0' );
 define( 'SMTPEB_FILE', __FILE__ );
 define( 'SMTPEB_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SMTPEB_URL', plugin_dir_url( __FILE__ ) );

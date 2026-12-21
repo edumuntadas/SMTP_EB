@@ -22,6 +22,13 @@ class SMTP_EB_Logger {
 	private $current_log_id = 0;
 
 	/**
+	 * ID del log que s'està reintentant (0 si és un enviament nou).
+	 *
+	 * @var int
+	 */
+	private static $retry_id = 0;
+
+	/**
 	 * Constructor: registra els hooks.
 	 */
 	public function __construct() {
@@ -48,6 +55,16 @@ class SMTP_EB_Logger {
 	 * @return array
 	 */
 	public function capture_mail( $args ) {
+		// Un reintent reutilitza el registre original: no es crea cap fila nova.
+		if ( self::$retry_id ) {
+			$this->current_log_id = self::$retry_id;
+			self::$retry_id       = 0;
+			do_action( 'smtpeb_before_send', $args, $this->current_log_id );
+			return $args;
+		}
+
+		$this->current_log_id = 0;
+
 		if ( ! $this->enabled() ) {
 			return $args;
 		}
@@ -124,26 +141,63 @@ class SMTP_EB_Logger {
 	}
 
 	/**
-	 * Reenvia un correu a partir d'un log existent.
+	 * Indica si un registre es pot reenviar fidelment.
+	 *
+	 * Cal que s'hagi desat el cos i que els adjunts encara existeixin.
+	 *
+	 * @param array $log Registre.
+	 * @return bool
+	 */
+	public static function can_retry( array $log ) {
+		if ( 'sent' === $log['status'] || '' === (string) $log['body'] ) {
+			return false;
+		}
+		$attachments = json_decode( (string) $log['attachments'], true );
+		foreach ( is_array( $attachments ) ? $attachments : array() as $file ) {
+			if ( ! is_readable( $file ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Reenvia un correu a partir d'un log existent i n'actualitza l'estat.
 	 *
 	 * @param int $log_id ID del log a reenviar.
 	 * @return bool Resultat de wp_mail().
 	 */
 	public static function retry( $log_id ) {
 		$log = SMTP_EB_DB::get( $log_id );
-		if ( ! $log ) {
+		if ( ! $log || ! self::can_retry( $log ) ) {
 			return false;
 		}
 
-		$headers     = json_decode( $log['headers'], true );
-		$attachments = json_decode( $log['attachments'], true );
+		$headers     = json_decode( (string) $log['headers'], true );
+		$attachments = json_decode( (string) $log['attachments'], true );
 
-		return wp_mail(
+		// L'intent es compta abans d'enviar, perquè un error fatal no provoqui un bucle.
+		SMTP_EB_DB::update(
+			$log_id,
+			array(
+				'attempts' => (int) $log['attempts'] + 1,
+				'status'   => 'pending',
+			)
+		);
+
+		self::$retry_id = (int) $log_id;
+		$ok             = wp_mail(
 			$log['to_email'],
 			$log['subject'],
 			$log['body'],
-			is_array( $headers ) ? $headers : $log['headers'],
+			is_array( $headers ) ? $headers : (string) $log['headers'],
 			is_array( $attachments ) ? $attachments : array()
 		);
+		self::$retry_id = 0;
+
+		// L'estat es fixa aquí també, encara que el registre estigui desactivat.
+		SMTP_EB_DB::update( $log_id, array( 'status' => $ok ? 'sent' : 'failed' ) );
+
+		return $ok;
 	}
 }

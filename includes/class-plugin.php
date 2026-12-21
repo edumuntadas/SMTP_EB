@@ -84,7 +84,7 @@ final class SMTP_EB_Plugin {
 			'from_name'  => '',
 			'reply_to'   => '',
 			'log_enabled' => 1,
-			'log_body'    => 1,
+			'log_body'    => 0, // Per privadesa, desactivat per defecte.
 			'log_retention_days' => 30,
 			'auto_retry' => 0,
 		);

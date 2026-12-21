@@ -15,6 +15,8 @@ class SMTP_EB_Cron {
 	const CLEANUP_HOOK = 'smtpeb_cleanup_logs';
 	const RETRY_HOOK   = 'smtpeb_auto_retry';
 
+	const MAX_ATTEMPTS = 3;
+
 	/**
 	 * Constructor: enganxa les accions de cron.
 	 */
@@ -65,7 +67,10 @@ class SMTP_EB_Cron {
 
 		$failed = SMTP_EB_DB::query(
 			array(
-				'status'   => 'failed',
+				'status'       => 'failed',
+				'max_attempts' => self::MAX_ATTEMPTS,
+				'retryable'    => true,
+				'date_from'    => wp_date( 'Y-m-d', time() - DAY_IN_SECONDS ),
 				'per_page' => 20,
 				'orderby'  => 'created_at',
 				'order'    => 'DESC',

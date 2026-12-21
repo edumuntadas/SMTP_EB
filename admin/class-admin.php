@@ -82,7 +82,7 @@ class SMTP_EB_Admin {
 
 		$out['log_enabled']        = empty( $input['log_enabled'] ) ? 0 : 1;
 		$out['log_body']           = empty( $input['log_body'] ) ? 0 : 1;
-		$out['log_retention_days'] = isset( $input['log_retention_days'] ) ? absint( $input['log_retention_days'] ) : 30;
+		$out['log_retention_days'] = isset( $input['log_retention_days'] ) ? max( 1, absint( $input['log_retention_days'] ) ) : 30;
 		$out['auto_retry']         = empty( $input['auto_retry'] ) ? 0 : 1;
 
 		return $out;

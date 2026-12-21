@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class SMTP_EB_DB {
 
-	const DB_VERSION = '1.0.0';
+	const DB_VERSION = '1.1.0';
 
 	/**
 	 * Nom complet de la taula de logs.
@@ -44,6 +44,7 @@ class SMTP_EB_DB {
 			headers LONGTEXT NULL,
 			attachments LONGTEXT NULL,
 			body LONGTEXT NULL,
+			attempts SMALLINT UNSIGNED NOT NULL DEFAULT 0,
 			PRIMARY KEY  (id),
 			KEY status (status),
 			KEY created_at (created_at)
@@ -209,6 +210,14 @@ class SMTP_EB_DB {
 			$params[] = $args['date_to'] . ' 23:59:59';
 		}
 
+		if ( ! empty( $args['max_attempts'] ) ) {
+			$where[]  = 'attempts < %d';
+			$params[] = (int) $args['max_attempts'];
+		}
+		if ( ! empty( $args['retryable'] ) ) {
+			$where[] = "body <> ''";
+		}
+
 		$clause = $where ? 'WHERE ' . implode( ' AND ', $where ) : '';
 		return array( $clause, $params );
 	}
@@ -222,7 +231,7 @@ class SMTP_EB_DB {
 	public static function delete_older_than( $days ) {
 		global $wpdb;
 		$days  = max( 1, (int) $days );
-		$limit = gmdate( 'Y-m-d H:i:s', time() - ( $days * DAY_IN_SECONDS ) );
+		$limit = wp_date( 'Y-m-d H:i:s', time() - ( $days * DAY_IN_SECONDS ) );
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
 		return (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM ' . self::table() . ' WHERE created_at < %s', $limit ) );
 	}

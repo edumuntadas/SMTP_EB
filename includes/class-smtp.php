@@ -125,7 +125,8 @@ class SMTP_EB_SMTP {
 			$phpmailer->setFrom( $settings['from_email'], $settings['from_name'], false );
 		}
 
-		if ( ! empty( $settings['reply_to'] ) && is_email( $settings['reply_to'] ) ) {
+		// No s'afegeix si el correu ja porta un Reply-To (p. ex. el d'un formulari).
+		if ( ! $phpmailer->getReplyToAddresses() && ! empty( $settings['reply_to'] ) && is_email( $settings['reply_to'] ) ) {
 			$phpmailer->addReplyTo( $settings['reply_to'] );
 		}
 	}
@@ -158,56 +159,87 @@ class SMTP_EB_SMTP {
 		return $name;
 	}
 
+	const CIPHER_PREFIX = 'smtpeb2:';
+
 	/**
 	 * Xifra una cadena (per guardar la contrasenya).
 	 *
-	 * Usa AUTH_KEY/AUTH_SALT de wp-config.php com a clau.
+	 * És idempotent: WordPress crida el sanejament dues vegades la primera
+	 * vegada que es desa una opció, i un valor ja xifrat no s'ha de tornar a xifrar.
 	 *
 	 * @param string $value Text pla.
-	 * @return string Base64 del text xifrat.
+	 * @return string
 	 */
 	public static function encrypt( $value ) {
 		if ( '' === $value ) {
 			return '';
 		}
-		if ( ! function_exists( 'openssl_encrypt' ) ) {
-			return base64_encode( $value ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+		if ( 0 === strpos( $value, self::CIPHER_PREFIX ) && '' !== self::decrypt( $value ) ) {
+			return $value;
 		}
-		$key    = self::crypto_key();
-		$iv     = random_bytes( 16 ); // IV aleatori per cada xifratge.
-		$cipher = openssl_encrypt( $value, 'AES-256-CBC', $key, 0, $iv );
+		// Sense OpenSSL no es desa la contrasenya: cal usar SMTPEB_SMTP_PASS.
+		if ( ! function_exists( 'openssl_encrypt' ) ) {
+			return '';
+		}
+		$iv     = random_bytes( 16 );
+		$cipher = openssl_encrypt( $value, 'AES-256-CBC', self::crypto_key(), OPENSSL_RAW_DATA, $iv );
 		if ( false === $cipher ) {
 			return '';
 		}
-		// Es guarda l'IV juntament amb el text xifrat per poder desxifrar.
-		return base64_encode( $iv . $cipher ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+		return self::CIPHER_PREFIX . base64_encode( $iv . $cipher ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 	}
 
 	/**
-	 * Desxifra una cadena guardada amb encrypt().
+	 * Desxifra un valor desat, inclosos els formats de la versió 1.0.0.
 	 *
-	 * @param string $value Text xifrat en base64.
-	 * @return string
+	 * @param string $value Valor desat.
+	 * @return string Cadena buida si no es pot desxifrar.
 	 */
 	public static function decrypt( $value ) {
-		if ( '' === $value ) {
+		if ( '' === $value || ! function_exists( 'openssl_decrypt' ) ) {
 			return '';
 		}
-		$decoded = base64_decode( $value, true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
-		if ( false === $decoded ) {
+		if ( 0 !== strpos( $value, self::CIPHER_PREFIX ) ) {
+			return self::decrypt_legacy( $value );
+		}
+		$raw = base64_decode( substr( $value, strlen( self::CIPHER_PREFIX ) ), true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
+		if ( false === $raw || strlen( $raw ) <= 16 ) {
 			return '';
 		}
-		if ( ! function_exists( 'openssl_decrypt' ) ) {
-			return $decoded;
-		}
-		if ( strlen( $decoded ) <= 16 ) {
-			return '';
-		}
-		$key    = self::crypto_key();
-		$iv     = substr( $decoded, 0, 16 ); // L'IV va al davant del text xifrat.
-		$cipher = substr( $decoded, 16 );
-		$out    = openssl_decrypt( $cipher, 'AES-256-CBC', $key, 0, $iv );
+		$out = openssl_decrypt( substr( $raw, 16 ), 'AES-256-CBC', self::crypto_key(), OPENSSL_RAW_DATA, substr( $raw, 0, 16 ) );
 		return false === $out ? '' : $out;
+	}
+
+	/**
+	 * Formats antics: IV aleatori sense prefix, o IV fix. Desfà també el doble xifratge.
+	 *
+	 * @param string $value Valor desat.
+	 * @param int    $depth Nivell de recursió.
+	 * @return string
+	 */
+	private static function decrypt_legacy( $value, $depth = 0 ) {
+		$raw = base64_decode( $value, true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
+		if ( false === $raw ) {
+			return '';
+		}
+		$key = self::crypto_key();
+		$out = false;
+		if ( strlen( $raw ) > 16 ) {
+			$out = openssl_decrypt( substr( $raw, 16 ), 'AES-256-CBC', $key, 0, substr( $raw, 0, 16 ) );
+		}
+		if ( false === $out ) {
+			$out = openssl_decrypt( $raw, 'AES-256-CBC', $key, 0, substr( hash( 'sha256', 'smtpeb_iv' ), 0, 16 ) );
+		}
+		if ( false === $out ) {
+			return '';
+		}
+		if ( 0 === $depth ) {
+			$inner = self::decrypt_legacy( $out, 1 );
+			if ( '' !== $inner ) {
+				return $inner;
+			}
+		}
+		return $out;
 	}
 
 	/**
