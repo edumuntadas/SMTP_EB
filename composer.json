@@ -5,7 +5,8 @@
     "license": "GPL-2.0-or-later",
     "require": {
         "php": ">=7.4",
-        "phpoffice/phpspreadsheet": "^1.29"
+        "phpoffice/phpspreadsheet": "^1.29",
+        "yahnis-elsts/plugin-update-checker": "^5"
     },
     "config": {
         "optimize-autoloader": true,
