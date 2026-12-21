@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 $test_notice = isset( $_GET['smtpeb_test'] ) ? sanitize_text_field( wp_unslash( $_GET['smtpeb_test'] ) ) : '';
 ?>
 <div class="wrap smtpeb-wrap">
-	<h1><?php esc_html_e( 'SMTP_EB — Configuració', 'smtp-eb' ); ?></h1>
+	<h1><img class="smtpeb-logo" src="<?php echo esc_url( SMTPEB_URL . 'assets/icon.svg' ); ?>" alt="" width="48" height="48" /><?php esc_html_e( 'SMTP_EB — Configuració', 'smtp-eb' ); ?></h1>
 
 	<?php if ( 'ok' === $test_notice ) : ?>
 		<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Correu de prova enviat correctament.', 'smtp-eb' ); ?></p></div>

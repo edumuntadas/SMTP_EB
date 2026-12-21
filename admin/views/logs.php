@@ -23,7 +23,7 @@ $export_args  = array(
 $export_url = wp_nonce_url( add_query_arg( $export_args, admin_url( 'admin-post.php' ) ), 'smtpeb_export' );
 ?>
 <div class="wrap smtpeb-wrap">
-	<h1 class="wp-heading-inline"><?php esc_html_e( 'Registre d\'enviaments', 'smtp-eb' ); ?></h1>
+	<h1 class="wp-heading-inline"><img class="smtpeb-logo" src="<?php echo esc_url( SMTPEB_URL . 'assets/icon.svg' ); ?>" alt="" width="48" height="48" /><?php esc_html_e( 'Registre d\'enviaments', 'smtp-eb' ); ?></h1>
 	<a href="<?php echo esc_url( $export_url ); ?>" class="page-title-action"><?php esc_html_e( 'Exportar a Excel (.xlsx)', 'smtp-eb' ); ?></a>
 	<hr class="wp-header-end" />
 

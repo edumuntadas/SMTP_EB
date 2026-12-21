@@ -18,7 +18,7 @@ $export_url = wp_nonce_url(
 );
 ?>
 <div class="wrap smtpeb-wrap">
-	<h1><?php esc_html_e( 'Informes d\'enviament', 'smtp-eb' ); ?></h1>
+	<h1><img class="smtpeb-logo" src="<?php echo esc_url( SMTPEB_URL . 'assets/icon.svg' ); ?>" alt="" width="48" height="48" /><?php esc_html_e( 'Informes d\'enviament', 'smtp-eb' ); ?></h1>
 
 	<form method="get" class="smtpeb-report-filters">
 		<input type="hidden" name="page" value="smtp-eb-reports" />
