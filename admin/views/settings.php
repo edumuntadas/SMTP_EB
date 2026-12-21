@@ -39,6 +39,11 @@ $test_notice = isset( $_GET['smtpeb_test'] ) ? sanitize_text_field( wp_unslash( 
 						<?php endforeach; ?>
 					</select>
 					<p class="description"><?php esc_html_e( 'Omple automàticament servidor, port i xifratge.', 'smtp-eb' ); ?></p>
+					<div id="smtpeb_help" class="smtpeb-help" style="display:none;">
+						<strong><?php esc_html_e( 'Com configurar-ho', 'smtp-eb' ); ?></strong>
+						<ul></ul>
+						<a target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Obre la pàgina del proveïdor', 'smtp-eb' ); ?></a>
+					</div>
 				</td>
 			</tr>
 			<tr>

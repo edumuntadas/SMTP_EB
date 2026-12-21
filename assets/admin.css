@@ -51,3 +51,16 @@
 	vertical-align: middle;
 	margin-right: 10px;
 }
+
+.smtpeb-help {
+	max-width: 640px;
+	margin-top: 12px;
+	padding: 12px 16px;
+	background: #fff;
+	border-left: 4px solid #2563eb;
+}
+
+.smtpeb-help ul {
+	list-style: disc;
+	padding-left: 18px;
+}

@@ -4,7 +4,7 @@ Tags: smtp, email, mail, email log, phpmailer
 Requires at least: 5.9
 Tested up to: 6.5
 Requires PHP: 7.4
-Stable tag: 1.2.3
+Stable tag: 1.2.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,6 +42,9 @@ Sí. El compte d'usuari/contrasenya només serveix per autenticar-se al servidor
 Només per a l'exportació a Excel (PhpSpreadsheet). La resta de funcions operen sense Composer.
 
 == Changelog ==
+
+= 1.2.4 =
+* Instruccions de configuració per a cada proveïdor.
 
 = 1.2.3 =
 * Logo a la pantalla d'actualitzacions i a les pàgines del plugin.
